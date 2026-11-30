@@ -12,6 +12,14 @@ ENV PYTHONUNBUFFERED=1
 ENV DATA_DIR=/app/data
 ENV IMPORT_DIRS=/app/im_port
 
+# Qt6 runtime-зависимости + виртуальный экран (Xvfb) и веб-VNC (noVNC)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 libegl1 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
+        libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+        libxcb-xinerama0 libxcb-xfixes0 libdbus-1-3 \
+        xvfb x11vnc novnc websockify \
+    && rm -rf /var/lib/apt/lists/*
+
 # Создаём папки для данных и seed
 RUN mkdir -p /app/data /app/seed
 
@@ -29,7 +37,8 @@ COPY seed/ /app/seed/
 
 # Entrypoint: засеет /app/data из seed только если в /app/data пусто
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+COPY start-gui-vnc.sh /usr/local/bin/start-gui-vnc.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh /usr/local/bin/start-gui-vnc.sh
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 

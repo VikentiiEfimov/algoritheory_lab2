@@ -34,7 +34,7 @@ def _write_section(ws, title: str, headers: list, rows: list, header_fill, thin_
     ws.append([])  # Пустая строка после таблицы
 
 
-def export_to_excel(tournament: Tournament) -> None:
+def export_to_excel(tournament: Tournament, output_path: str | None = None) -> None:
     if not tournament.teams:
         print("Нет данных для экспорта.")
         return
@@ -88,9 +88,14 @@ def export_to_excel(tournament: Tournament) -> None:
                     max_length = max(max_length, len(str(cell.value)))
             ws.column_dimensions[column_letter].width = max(max_length + 4, 12)
 
-    base_dir = Path(__file__).resolve().parent
-    data_dir = Path(os.getenv("DATA_DIR", base_dir))
-    #os.makedirs(data_dir, exist_ok=True)
-    report_path = os.path.join(data_dir, "tournament_report.xlsx")
+    if output_path is None:
+        base_dir = Path(__file__).resolve().parent
+        data_dir = Path(os.getenv("DATA_DIR", base_dir))
+        os.makedirs(data_dir, exist_ok=True)
+        report_path = os.path.join(data_dir, "tournament_report.xlsx")
+    else:
+        os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
+        report_path = output_path
+
     wb.save(report_path)
     print(f"Отчёт сохранён в файл '{report_path}'.")

@@ -8,3 +8,14 @@ services:
       - IMPORT_DIRS=/app/im_port
     volumes:
       - ./data:/app/data
+
+  gui:
+    build: .
+    environment:
+      - DATA_DIR=/app/data
+      - IMPORT_DIRS=/app/im_port
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    command: ["/usr/local/bin/start-gui-vnc.sh"]

@@ -90,3 +90,17 @@ Docker Compose:
 docker compose build
 docker compose run --rm app
 ```
+
+
+### Запуск GUI:
+```bash
+xhost +local:docker
+docker compose run --rm gui
+```
+
+1. Соберите и запустите контейнер из обычного терминала Windows (PowerShell или CMD):
+```powershell
+docker compose up --build gui
+```
+2. Откройте любой браузер на вашем компьютере и перейдите по ссылке:
+http://localhost:8080/vnc.html?autoconnect=true

@@ -1,5 +1,6 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+*.py[cod]
 *.py[codz]
 *$py.class
 *.pyc
@@ -156,6 +157,7 @@ activemq-data/
 .venv
 env/
 venv/
+.venv/
 ENV/
 env.bak/
 venv.bak/
@@ -229,3 +231,12 @@ reports/
 *.db
 *.sqlite
 *.sqlite3
+
+
+
+# Файлы Qt Designer и сгенерированный код (опционально)
+# Раскомментируйте строки ниже, если генерируете .py из .ui автоматически при сборке
+# ui_*.py
+# *_rc.py
+*.ui~
+*.autosave
