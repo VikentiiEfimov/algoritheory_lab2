@@ -1,106 +1,147 @@
-# Sports Tournament Manager (Спортивная команда)
+# Sports Tournament Manager
 
 ## Название
-Sports Tournament Manager — консольный менеджер футбольного турнира на Python.
+**Sports Tournament Manager** — приложение для управления спортивным (футбольным) турниром и расчёта статистики игроков, команд и турнира на Python (консольный и графический интерфейсы).
 
 ## Описание
-Консольное приложение для управления футбольным турниром: команды, игроки,
-матчи и расчёт статистики игрока / команды / турнира. Реализовано в рамках
-лабораторной работы (вариант «Спортивная команда»: Команда, Игрок, Матч).
+Приложение разработано в рамках лабораторной работы №2 по теме «Модули и пакеты Python. ООП» (вариант №3 «Спортивная команда»: *Команда, Игрок, Матч*, уровень сложности **Well-done**).
 
-## Возможности
-- создание команд и добавление игроков
-  (позиции: Нападающий, Защитник, Вратарь, Полузащитник);
-- фиксация матчей со счётом и статистикой игроков (голы + пасы);
-- расчёт статистики игрока / команды / турнира;
-- турнирная таблица, топ бомбардиров, разница мячей;
-- экспорт отчёта в `.xlsx` (`openpyxl`);
-- импорт данных из `.json`;
-- сохранение/загрузка турнира в SQLite3;
-- тесты на `pytest`.
+### Основные возможности
+* **Управление участниками и матчами:** создание команд, добавление игроков с проверкой игровых позиций, регистрация результатов матчей и индивидуальной статистики игроков (голы и голевые передачи).
+* **Расчёт статистики:**
+  * *игрок:* общее число матчей, голов, передач, очки по системе «Гол + Пас», среднее количество голов за матч, место в списке бомбардиров;
+  * *команда:* количество игр, побед, ничьих, поражений, набранные очки, забитые/пропущенные мячи, разница мячей, процент побед, лучший игрок;
+  * *турнир:* общая сводка (средняя результативность, самый результативный матч, лучшая атака и оборона), турнирная таблица, рейтинги бомбардиров, ассистентов и игроков по системе «Гол + Пас», статистика по позициям.
+* **Два интерфейса:** консольный (`main.py`) и десктопный GUI на `PySide6` (`main_gui.py`).
+* **Хранение и обмен данными:** автосохранение и загрузка состояния турнира в базу данных `SQLite3`, импорт из `.json`, экспорт многостраничного отчёта со стилями в `.xlsx` (`openpyxl`).
+* **Тестирование и контейнеризация:** модульные тесты на `pytest`, полная упаковка в `Docker` и `Docker Compose` (включая запуск GUI в браузере через `Xvfb` + `noVNC` и предзаполненную базу данных `seed`).
 
 ## Структура проекта
 
 ```text
 .
-├── main.py            # Точка входа и главное меню
-├── requirements.txt   # Зависимости проекта
-├── Dockerfile         # Конфигурация Docker-образа
-├── README.md          # Документация проекта
-├── sports_package/    # Модели: BaseEntity, Player, Team, Match, Tournament
-├── cn_port/           # Консольный интерфейс и вывод статистики
-├── ex_port/           # Экспорт данных в Excel (.xlsx)
-├── im_port/           # Импорт из JSON (loader.py и файлы данных)
-├── bd_port/           # Работа с SQLite (database.py, tournament.db)
-└── test_models.py     # Тесты моделей (pytest)
+├── main.py                  # Точка входа консольного приложения (CLI)
+├── main_gui.py              # Точка входа графического приложения (PySide6 GUI)
+├── requirements.txt         # Зависимости Python
+├── pytest.ini               # Конфигурация pytest
+├── Dockerfile               # Инструкция сборки Docker-образа
+├── docker-compose.yml       # Конфигурация сервисов app (CLI) и gui (noVNC)
+├── docker-entrypoint.sh     # Скрипт инициализации БД из /app/seed при запуске
+├── start-gui-vnc.sh         # Скрипт запуска Xvfb + x11vnc + noVNC для GUI
+├── README.md                # Документация проекта
+├── sports_package/          # Ядро ООП: BaseEntity, Player, Team, Match, Tournament
+├── cn_port/                 # Консольное меню и форматированный вывод статистики
+├── gui_port/                # Графический интерфейс (вкладки, диалоги, таблицы)
+├── ex_port/                 # Экспорт отчётов в Excel (.xlsx)
+├── im_port/                 # Импорт турниров из JSON-файлов
+├── bd_port/                 # Работа с базой данных SQLite3
+├── seed/                    # Эталонная база данных (tournament.db) для Docker
+└── tests/                   # Модульные тесты (pytest)
 ```
+
+---
 
 ## Инструкции по запуску
 
-### Локальный запуск
-1. Клонируйте репозиторий и перейдите в папку проекта:
-   ```bash
+### 1. Локальный запуск (без Docker)
 
+1. Клонируйте репозиторий и перейдите в каталог проекта:
+   ```bash
    git clone <repo-url>
-   cd <project>
+   cd <project-folder>
+   ```
 
 2. Создайте и активируйте виртуальное окружение:
-   ```bash
-
-   python -m venv .venv
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   .\.venv\Scripts\Activate.ps1
+   * **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+     .\.venv\Scripts\Activate.ps1
+     ```
+   * **Linux / macOS:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
 
 3. Установите зависимости:
    ```bash
-
    pip install -r requirements.txt
-
-4. Запустите приложение:
-   ```bash
-
-   python main.py
-
-### Тесты
-   ```bash
-
-   python -m pytest -v
    ```
 
-### Запуск через Docker
+4. Запустите нужный интерфейс:
+   * **Графический интерфейс (GUI):**
+     ```bash
+     python main_gui.py
+     ```
+   * **Консольный интерфейс (CLI):**
+     ```bash
+     python main.py
+     ```
 
-Сборка:
-```bash
-docker build -t sports-tournament .
-```
+5. Запуск модульных тестов:
+   ```bash
+   pytest -v
+   ```
 
-Интерактивный запуск (`-it` обязателен — приложение использует `input()`):
-```bash
-mkdir -p data
-docker run -it --rm -v "${PWD}/data:/app/data" sports-tournament
-```
+---
 
-Тесты в контейнере:
-```bash
-docker run --rm sports-tournament pytest -v
-```
+### 2. Запуск через Docker и Docker Compose
 
-Docker Compose:
+#### Сборка образа
 ```bash
 docker compose build
+```
+*(Образ получит имя `sports-tournament:latest`, внутри него в `/app/seed/tournament.db` запечена эталонная база данных).*
+
+#### Запуск графического интерфейса (GUI в браузере через noVNC)
+1. Запустите сервис `gui`:
+   ```bash
+   docker compose up gui
+   ```
+2. Откройте в браузере:
+   `http://localhost:8080/vnc.html?autoconnect=true`
+
+#### Запуск консольного интерфейса (CLI)
+```bash
 docker compose run --rm app
 ```
 
+#### Запуск из любой пустой папки (используя готовый образ)
+При первом запуске скрипт `docker-entrypoint.sh` автоматически скопирует эталонную БД в локальную папку `./data`:
+* **GUI:**
+  ```powershell
+  docker run --rm -p 8080:8080 -v "${PWD}/data:/app/data" sports-tournament:latest /usr/local/bin/start-gui-vnc.sh
+  ```
+* **CLI:**
+  ```powershell
+  docker run -it --rm -v "${PWD}/data:/app/data" sports-tournament:latest
+  ```
+* **Тесты в контейнере:**
+  ```powershell
+  docker run --rm sports-tournament:latest pytest -v
+  ```
 
-### Запуск GUI:
-```bash
-xhost +local:docker
-docker compose run --rm gui
-```
-
-1. Соберите и запустите контейнер из обычного терминала Windows (PowerShell или CMD):
+#### Обновление эталонной БД в собранном образе (`docker commit`)
+Если вы обновили данные в `./data/tournament.db` и хотите сохранить их внутри образа как новую стартовую базу без пересборки:
 ```powershell
-docker compose up --build gui
+docker run -d --name temp-db-update sports-tournament:latest sleep 300
+docker cp .\data\tournament.db temp-db-update:/app/seed/tournament.db
+docker stop temp-db-update
+docker commit temp-db-update sports-tournament:latest
+docker rm temp-db-update
 ```
-2. Откройте любой браузер на вашем компьютере и перейдите по ссылке:
-http://localhost:8080/vnc.html?autoconnect=true
+
+---
+
+## Краткая справка
+
+* **Игровые позиции:** при создании игрока принимаются только значения `Нападающий`, `Полузащитник`, `Защитник`, `Вратарь`.
+* **Начисление очков в турнирной таблице:**
+  * Победа — **3 очка**;
+  * Ничья — **1 очко**;
+  * Поражение — **0 очков**.
+* **Сортировка турнирной таблицы:** команды ранжируются по убыванию очков, затем по разнице забитых и пропущенных мячей ($ЗМ - ПМ$), затем по количеству забитых мячей ($ЗМ$).
+* **Личная статистика игрока:** система «Гол + Пас» рассчитывается как сумма голов и голевых передач ($\text{Очки} = \text{Голы} + \text{Пасы}$).
+* **Хранение данных:** при запуске в Docker все изменения базы данных (`tournament.db`) и экспортированные файлы Excel (`tournament_report.xlsx`) сохраняются в примонтированную папку `./data/`.
+* **Формат импорта JSON:** файл должен содержать поля `name` (название турнира), список `teams` (с вложенным списком `players`, где указаны `name` и `position`) и список `matches` (`home_team`, `away_team`, `home_goals`, `away_goals`, `player_stats`).

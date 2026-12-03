@@ -14,6 +14,7 @@ ENV IMPORT_DIRS=/app/im_port
 
 # Qt6 runtime-зависимости + виртуальный экран (Xvfb) и веб-VNC (noVNC)
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        libglib2.0-0 libfontconfig1 libxcb-cursor0 \
         libgl1 libegl1 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 \
         libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
         libxcb-xinerama0 libxcb-xfixes0 libdbus-1-3 \

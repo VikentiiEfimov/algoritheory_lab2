@@ -61,11 +61,11 @@ class Tournament(BaseEntity):
         ]
     
     def get_table(self) -> list[Team]:
-        """Турнирная таблица: список команд, отсортированных по очкам."""
-        return sorted(
-            self.teams.values(),
-            key=lambda t: (-t.get_points(), -t.wins, t.name),
-        )
+        """Турнирная таблица: сортировка по очкам, разнице мячей, забитым голам и имени."""
+        def _sort_key(team: Team):
+            gf, ga = self.get_team_goals(team.name)
+            return (-team.get_points(), -(gf - ga), -gf, team.name)
+        return sorted(self.teams.values(), key=_sort_key)
         
     def get_top_scorers(self, top_n: int = 10) -> list[Player]:
         return [p for _, p in self.get_top_scorers_with_team(top_n)]
@@ -176,15 +176,7 @@ class Tournament(BaseEntity):
             table_headers.append("Создана")
             
         # Сортируем с учётом разницы мячей и забитых голов
-        sorted_teams = sorted(
-            self.teams.values(),
-            key=lambda t: (
-                -t.get_points(),
-                -(self.get_team_goals(t.name)[0] - self.get_team_goals(t.name)[1]),
-                -self.get_team_goals(t.name)[0],
-                t.name
-            )
-        )
+        sorted_teams = self.get_table()
 
         table_rows = []
         for i, team in enumerate(sorted_teams, 1):

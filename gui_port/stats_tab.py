@@ -96,11 +96,14 @@ class StatsTab(QWidget):
 
     def _table(self):
         teams = self.tournament.get_table()
-        headers = ["#"] + list(Team.HEADER_LABELS) + ["ЗМ", "ПМ", "РМ"]
+        headers = ["#"] + list(Team.HEADER_LABELS) + ["ЗМ", "ПМ", "РМ", "% побед"]
         rows = []
         for i, t in enumerate(teams, 1):
             gf, ga = self.tournament.get_team_goals(t.name)
-            rows.append([i] + t.to_excel_row() + [gf, ga, f"{gf - ga:+d}" if gf != ga else "0"])
+            gd = f"{gf - ga:+d}" if gf != ga else "0"
+            total_matches = t.get_total_matches()
+            win_rate = f"{(t.wins / total_matches * 100):.1f}%" if total_matches else "0.0%"
+            rows.append([i] + t.to_excel_row() + [gf, ga, gd, win_rate])
         self._fill(headers, rows, "Турнирная таблица")
 
     def _summary(self):

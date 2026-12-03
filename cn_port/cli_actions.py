@@ -72,6 +72,8 @@ def record_match(tournament: Tournament) -> bool:
     try:
         home_goals = int(input(f"Сколько голов забила команда {home.name}?: ") or 0)
         away_goals = int(input(f"Сколько голов забила команда {away.name}?: ") or 0)
+        if home_goals < 0 or away_goals < 0:
+            raise ValueError("Количество голов не может быть отрицательным.")
     except ValueError:
         print("Ошибка: счёт должен быть числом.")
         return False
@@ -79,8 +81,11 @@ def record_match(tournament: Tournament) -> bool:
     player_stats: dict = {}
     player_stats.update(input_player_stats(home))
     player_stats.update(input_player_stats(away))
-
-    match = tournament.play_match(home.name, away.name, home_goals, away_goals, player_stats)
+    try:
+        match = tournament.play_match(home.name, away.name, home_goals, away_goals, player_stats)
+    except ValueError as e:
+        print(f"Ошибка: {e}")
+        return False
     print(match.get_result_info())
     return True
 

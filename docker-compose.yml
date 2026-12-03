@@ -1,6 +1,7 @@
 services:
   app:
     build: .
+    image: sports-tournament:latest
     stdin_open: true
     tty: true
     environment:
@@ -11,6 +12,7 @@ services:
 
   gui:
     build: .
+    image: sports-tournament:latest
     environment:
       - DATA_DIR=/app/data
       - IMPORT_DIRS=/app/im_port
